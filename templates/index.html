@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>ShopSecure | Everyday tech, securely</title>
+  <link rel="stylesheet" href="/static/style.css?v=7">
+</head>
+<body>
+  <div id="storefrontView">
+    <header class="shop-header">
+      <a class="shop-brand" href="#shop" onclick="showStorefront('shop');return false"><span class="shop-brand-mark">◆</span> ShopSecure</a>
+      <nav class="shop-nav" aria-label="Store navigation">
+        <a href="#shop" onclick="showStorefront('shop');return false">Home</a>
+        <a href="#products" onclick="showStorefront('products');return false">Shop</a>
+        <a href="#about" onclick="showStorefront('about');return false">About</a>
+        <button class="shop-monitor-link" onclick="showDashboard()">Security Center <span>↗</span></button>
+      </nav>
+      <button class="shop-cart" onclick="openCart()" aria-label="View shopping bag">Bag <span id="bagCount">0</span></button>
+    </header>
+
+    <section id="storeIncident" class="shop-incident" role="alert" aria-live="assertive" hidden>
+      <span class="shop-incident-icon" role="img" aria-label="Security warning">!</span>
+      <div class="shop-incident-copy"><strong id="storeAttackTitle">Security incident detected</strong><span id="storeAlertDetails">Suspicious traffic is being simulated.</span></div>
+      <button class="shop-incident-open" onclick="showDashboard()">Open security monitor <span>↗</span></button>
+      <button class="shop-incident-sound" id="shopSoundToggle" onclick="toggleSound()">🔊 Alarm sound: ON</button>
+      <button class="shop-incident-recover" onclick="normalTraffic()">Recover</button>
+    </section>
+
+    <main>
+      <section class="shop-hero" id="shop">
+        <div class="shop-hero-copy">
+          <span class="shop-kicker"><span class="shop-kicker-dot"></span> THOUGHTFUL TECH, BETTER EVERY DAY</span>
+          <h1>Good things.<br><em>Good choices.</em></h1>
+          <p>Discover everyday tech and accessories picked to make work, play, and everything in between a little better.</p>
+          <div class="shop-hero-actions">
+            <button class="shop-primary" onclick="showStorefront('products')">Explore the collection <span>→</span></button>
+            <button class="shop-secondary" onclick="storefrontSimulation()">Preview security demo</button>
+            <button class="shop-audio-enable" id="alarmEnableButton" onclick="enableAlarmAudio()">Enable alarm sound</button>
+          </div>
+          <div class="shop-trust-row"><span>✓ Carefully selected</span><span>✓ Simple returns</span><span>✓ Secure checkout demo</span></div>
+        </div>
+        <div class="shop-hero-art" aria-label="Featured headphones and accessories">
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-product-card"><span class="hero-product-tag">FEATURED PICK</span><div class="hero-headphones">🎧</div><div class="hero-product-caption"><span>Studio Series</span><strong>Sound, made simple.</strong></div></div>
+          <div class="hero-note note-top"><span>✦</span> Made for your everyday</div>
+          <div class="hero-note note-bottom"><span>4.9</span> <b>★★★★★</b> customer favorite</div>
+        </div>
+      </section>
+
+      <div class="shop-benefits"><div><span>◈</span><p><strong>Thoughtful selection</strong><small>Useful products, no fuss</small></p></div><div><span>◇</span><p><strong>Easy experience</strong><small>Browse at your own pace</small></p></div><div><span>⌂</span><p><strong>Here to help</strong><small>Support when you need it</small></p></div></div>
+
+      <section class="shop-products" id="products">
+        <div class="shop-section-heading"><div><span class="shop-kicker">THE EVERYDAY EDIT</span><h2>Small upgrades, big difference.</h2><p>Meet a few of the things we think you’ll love.</p></div><button class="shop-text-link" onclick="showStorefront('products')">See featured picks <span>→</span></button></div>
+        <div class="shop-product-grid">
+          <article class="shop-product"><div class="shop-product-image headphones-image"><span class="product-badge">BESTSELLER</span><span class="product-emoji">🎧</span></div><div class="shop-product-info"><div><h3>Studio Headphones</h3><p>Comfortable listening, all day long.</p></div><strong>PKR 8,500</strong></div><button class="shop-add-button" onclick="addCart('Studio Headphones',8500,'🎧')">Add to bag <span>＋</span></button></article>
+          <article class="shop-product"><div class="shop-product-image watch-image"><span class="product-emoji">⌚</span></div><div class="shop-product-info"><div><h3>Everyday Watch</h3><p>A little more time for what matters.</p></div><strong>PKR 12,000</strong></div><button class="shop-add-button" onclick="addCart('Everyday Watch',12000,'⌚')">Add to bag <span>＋</span></button></article>
+          <article class="shop-product"><div class="shop-product-image camera-image"><span class="product-badge">JUST IN</span><span class="product-emoji">📷</span></div><div class="shop-product-info"><div><h3>Mini Camera</h3><p>Keep the moments that move you.</p></div><strong>PKR 18,900</strong></div><button class="shop-add-button" onclick="addCart('Mini Camera',18900,'📷')">Add to bag <span>＋</span></button></article>
+        </div>
+        <div class="shop-promo-trigger"><div class="promo-spark">✦</div><div class="promo-copy"><strong>A little surprise for members</strong><span>Curious? Reveal the offer to try a simulated suspicious-click alert.</span></div><span class="demo-trigger-label">SAFE DEMO TRIGGER</span><button onclick="storefrontSimulation('Unexpected member-offer click')">Reveal offer <span>→</span></button></div>
+        <p class="cart-note" id="cartNote">Your bag is empty.</p>
+      </section>
+
+      <section class="shop-demo-band" id="about">
+        <div><span class="shop-kicker">A LITTLE SOMETHING EXTRA</span><h2>Curious how our security monitor works?</h2><p>A simulated incident can also appear automatically while you browse. Run one now, or just leave the page open. The demo creates artificial records and sends no network traffic.</p><small class="audio-note">For automatic alarm sound, enable audio once—browsers block sound until a user interaction.</small></div>
+        <button class="shop-demo-button" onclick="storefrontSimulation()">Run a safe demo <span>→</span></button>
+      </section>
+    </main>
+    <footer class="shop-footer"><a class="shop-brand" href="#shop" onclick="showStorefront('shop');return false"><span class="shop-brand-mark">◆</span> ShopSecure</a><span>Sample storefront · No real purchases · Local academic demo</span><button onclick="showDashboard()">Security monitor ↗</button></footer>
+  </div>
+
+  <div class="cart-backdrop" id="cartDrawer" hidden onclick="if(event.target===this)closeCart()">
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header class="cart-panel-header"><div><span class="shop-kicker">SHOPSECURE BAG</span><h2 id="cartTitle">Your bag <span id="cartItemCount">0 items</span></h2></div><button class="cart-close" aria-label="Close bag" onclick="closeCart()">×</button></header>
+      <div id="cartItems" class="cart-items"><p class="cart-empty">Your bag is empty. Add a product to see it here.</p></div>
+      <footer class="cart-panel-footer">
+        <div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">PKR 0</strong></div>
+        <p id="cartIncidentNote" class="cart-incident-note" hidden>Simulated incident active: adding items is paused until recovery.</p>
+        <p class="cart-demo-note">Sample storefront only. Checkout does not place an order.</p>
+        <button id="checkoutButton" class="cart-checkout" onclick="demoCheckout()">Continue to demo checkout</button>
+        <button class="cart-clear" onclick="clearCart()">Clear bag</button>
+        <p id="cartActionStatus" class="cart-action-status" aria-live="polite"></p>
+      </footer>
+    </aside>
+  </div>
+
+  <div id="dashboardView" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#monitor" onclick="showDashboard();return false"><span class="brand-mark">◆</span><span>ShopSecure</span></a>
+    <p class="side-label">MONITORING</p>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="selected" href="#monitor"><span>▦</span> Dashboard</a>
+      <a href="#alerts"><span>⚠</span> Security alerts</a>
+      <a href="#traffic"><span>⌁</span> Traffic analysis</a>
+      <a href="#shop" onclick="showStorefront();return false"><span>▣</span> Storefront</a>
+      <a href="#clusters"><span>◉</span> K-Means clusters</a>
+    </nav>
+    <div class="sidebar-status"><span class="status-pip"></span><div><strong id="storeStatus">System operational</strong><small>Local simulation only</small></div></div>
+    <div class="sidebar-foot">SHOPSECURE · ACADEMIC DEMO<br><span>No real network traffic</span></div>
+  </aside>
+
+  <main class="main-content" id="monitor">
+    <header class="topbar">
+      <button class="menu-button" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
+      <div class="top-actions"><button class="export-button" onclick="exportReport()">↓ Export report</button><button class="store-return" onclick="showStorefront()">← Back to shop</button><span class="local-pill"><span class="status-pip"></span> LOCAL DEMO</span><button class="admin-chip" type="button"><span class="avatar">S</span> Monitor</button></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-heading">
+        <div><p class="eyebrow">NETWORK SECURITY</p><h1>Security monitoring dashboard</h1><p class="subheading">A local teaching simulation using generated flow records—not live network telemetry.</p></div>
+        <span class="monitoring-pill"><span class="status-pip"></span> Monitoring active</span>
+      </div>
+
+      <div id="incidentBanner" class="incident-banner" role="status" aria-live="assertive" hidden>
+        <div class="incident-icon" role="img" aria-label="Security error alert">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 60 55H4L32 5Z" fill="currentColor"/><path d="M32 21v17m0 8v1" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/></svg>
+        </div>
+        <div class="incident-copy"><strong>SECURITY ALERT · SIMULATION</strong><span id="incidentText">Abnormal traffic pattern detected.</span></div>
+        <div class="incident-count"><strong id="incidentErrorCount">0</strong><span>simulated errors</span></div>
+        <button class="banner-recover" onclick="normalTraffic()">Recover system</button>
+      </div>
+
+      <section class="metrics" aria-label="Simulation metrics">
+        <article class="metric-card"><div class="metric-title"><span>Total generated flows</span><span class="metric-icon blue">Flows</span></div><strong id="records">0</strong><small class="metric-foot"><span class="neutral">●</span> Synthetic records only</small></article>
+        <article class="metric-card"><div class="metric-title"><span>Simulated customer errors</span><span class="metric-icon red">Errors</span></div><strong id="errors">0</strong><small class="metric-foot"><span class="neutral">●</span> Illustrative, not real requests</small></article>
+        <article class="metric-card"><div class="metric-title"><span>Simulated server load</span><span class="metric-icon amber">Load</span></div><strong id="load">18%</strong><small class="metric-foot"><span class="neutral">●</span> Visual teaching indicator</small></article>
+        <article class="metric-card"><div class="metric-title"><span>Requests / second</span><span class="metric-icon violet">Rate</span></div><strong id="rps">25</strong><small class="metric-foot"><span class="neutral">●</span> Derived from synthetic flows</small></article>
+        <article class="metric-card"><div class="metric-title"><span>Normal baseline flows</span><span class="metric-icon green">Normal</span></div><strong id="normalRecords">0</strong><small class="metric-foot"><span class="neutral">●</span> Benign synthetic records</small></article>
+        <article class="metric-card"><div class="metric-title"><span>Scenarios run</span><span class="metric-icon cyan">Runs</span></div><strong id="scenarioNumber">0</strong><small class="metric-foot"><span class="neutral">●</span> This demo session</small></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card traffic-card" id="traffic">
+          <div class="card-heading"><div><h2>Traffic overview</h2><p>Illustrative activity · generated locally</p></div><span class="range-pill">Simulation view</span></div>
+          <div class="chart-legend"><span><i class="legend-dot blue-dot"></i>Generated session activity</span><span><i class="legend-dot red-dot"></i>Latest simulated batch</span></div>
+          <div class="chart-wrap">
+            <svg class="traffic-chart" viewBox="0 0 760 250" preserveAspectRatio="none" role="img" aria-label="Illustrative traffic chart, not live data">
+              <g class="chart-grid"><path d="M48 20H750M48 65H750M48 110H750M48 155H750M48 200H750"/><path d="M48 20V200M165 20V200M282 20V200M399 20V200M516 20V200M633 20V200M750 20V200"/></g>
+              <g class="chart-labels"><text x="6" y="24">100</text><text x="15" y="69">75</text><text x="15" y="114">50</text><text x="15" y="159">25</text><text x="25" y="204">0</text><text x="48" y="226">Start</text><text x="218" y="226">Generated</text><text x="410" y="226">Scenario</text><text x="620" y="226">Latest</text></g>
+              <path id="trafficBaseArea" class="chart-area blue-area" d="M48 158 95 143 142 151 189 128 236 139 283 119 330 130 377 111 424 125 471 103 518 117 565 96 612 109 659 89 706 101 750 84V200H48Z"/>
+              <path id="trafficBaseLine" class="chart-line blue-stroke" d="M48 158 95 143 142 151 189 128 236 139 283 119 330 130 377 111 424 125 471 103 518 117 565 96 612 109 659 89 706 101 750 84"/>
+              <path id="trafficAlertArea" class="chart-area red-area" d="M48 199 95 199 142 199 189 199 236 199 283 199 330 199 377 199 424 199 471 199 518 199 565 199 612 199 659 199 706 199 750 199V200H48Z"/>
+              <path id="trafficAlertLine" class="chart-line red-stroke" d="M48 199 95 199 142 199 189 199 236 199 283 199 330 199 377 199 424 199 471 199 518 199 565 199 612 199 659 199 706 199 750 199"/>
+            </svg>
+          </div>
+          <p class="chart-caption">Chart is a visual aid. It does not represent real users, packets, or server load.</p>
+        </article>
+
+        <article class="card attack-card">
+          <div class="card-heading"><div><h2>Scenario mix</h2><p>Patterns available in the demo</p></div><span class="tiny-shield">◆</span></div>
+          <div class="scenario-list">
+            <div class="scenario-row"><span class="scenario-symbol red-symbol">✳</span><span>SYN flood pattern</span><b>SIM</b></div>
+            <div class="scenario-row"><span class="scenario-symbol amber-symbol">⌁</span><span>UDP flood pattern</span><b>SIM</b></div>
+            <div class="scenario-row"><span class="scenario-symbol violet-symbol">▤</span><span>HTTP flood pattern</span><b>SIM</b></div>
+            <div class="scenario-row"><span class="scenario-symbol blue-symbol">◉</span><span>ICMP flood pattern</span><b>SIM</b></div>
+            <div class="scenario-row"><span class="scenario-symbol green-symbol">⌘</span><span>DNS amplification pattern</span><b>SIM</b></div>
+          </div>
+          <div class="scenario-note"><span class="status-pip"></span> Scenarios generate artificial records only.</div>
+        </article>
+
+        <article class="card source-card">
+          <div class="card-heading"><div><h2>Simulated source activity</h2><p>Documentation-only addresses · not real origins</p></div><span class="range-pill">DEMO DATA</span></div>
+          <div class="source-map" role="img" aria-label="Illustrative map of simulated source activity">
+            <svg viewBox="0 0 480 165" aria-hidden="true">
+              <path class="map-land" d="m43 52 21-19 38-4 18 13 31-4 18 10-10 15-23 6-7 17-22 8-7 18-21-3-7-15-22-9-13-19 6-14Zm128 64 14-13 22 2 12 13-7 22-18 10-12-15Zm27-81 19-16 33 2 14 10 29-8 40 7 20 15-3 15-20 1-13 15-28-3-7 14-26 4-8-16-23-8-6-14-25-3Zm130 66 27-9 24 9 12 19-18 16-28-5-15-13Z"/>
+              <path class="map-route" d="M93 58Q180 91 250 51T374 91M93 58Q180 108 229 125T374 91M250 51Q287 75 374 91"/>
+              <circle class="map-node node-blue" cx="93" cy="58" r="5"/><circle class="map-node node-red" cx="250" cy="51" r="6"/><circle class="map-node node-amber" cx="229" cy="125" r="5"/><circle class="map-node node-violet" cx="374" cy="91" r="5"/>
+            </svg>
+            <span class="map-label label-west">WEST</span><span class="map-label label-central">CENTRAL</span><span class="map-label label-east">EAST</span>
+          </div>
+          <div class="source-list">
+            <div class="source-row"><span class="source-dot node-blue"></span><span>192.0.2.21 <small>Demo source A</small></span><b id="sourceCountA">0 flows</b></div>
+            <div class="source-row"><span class="source-dot node-amber"></span><span>198.51.100.42 <small>Demo source B</small></span><b id="sourceCountB">0 flows</b></div>
+            <div class="source-row"><span class="source-dot node-violet"></span><span>203.0.113.17 <small>Demo source C</small></span><b id="sourceCountC">0 flows</b></div>
+          </div>
+          <p class="source-footnote">These reserved example IPs are labels for the visualization, not packet sources.</p>
+        </article>
+
+        <article class="card alerts-card" id="alerts">
+          <div class="card-heading"><div><h2>Incident timeline</h2><p>Alerts and recovery events from this session</p></div><span class="range-pill" id="eventBadge">No active alert</span></div>
+          <p id="message" class="live-message">System ready. No simulation running.</p>
+          <div id="eventTimeline" class="event-timeline"><p class="empty-state">No events yet. Run a safe simulation to populate the timeline.</p></div>
+          <div class="notice-inline"><span>ⓘ</span> Errors are dashboard indicators, not failed customer transactions.</div>
+        </article>
+
+        <article class="card system-card">
+          <div class="card-heading"><div><h2>Simulation status</h2><p>Runtime indicators</p></div><span class="monitoring-pill compact"><span class="status-pip"></span> Local</span></div>
+          <div class="system-meter"><div><span>Generated records</span><b id="systemRecords">0</b></div><div class="meter-track"><i id="recordsMeter"></i></div></div>
+          <div class="system-meter"><div><span>Illustrative load</span><b id="systemLoad">18%</b></div><div class="meter-track"><i class="meter-amber" id="loadMeter"></i></div></div>
+          <div class="system-meter"><div><span>Alert state</span><b id="systemAlert">Normal</b></div><div class="meter-track"><i class="meter-green" id="alertMeter"></i></div></div>
+          <p class="system-foot"><span class="status-pip"></span> Flask dashboard · localhost only</p>
+        </article>
+
+        <article class="card cluster-card" id="clusters">
+          <div class="card-heading"><div><h2>K-Means cluster distribution</h2><p>Groups from the latest generated batch</p></div><span class="range-pill">6 clusters</span></div>
+          <div id="clusterBars" class="cluster-bars"><p class="empty-state">Run a scenario to see generated records grouped by cluster.</p></div>
+          <p class="chart-caption">Cluster IDs are machine-generated groups, not attack names or verdicts.</p>
+        </article>
+      </section>
+
+      <section class="card control-card">
+        <div class="control-intro"><p class="eyebrow">SAFE DEMONSTRATION</p><h2>Run a traffic scenario</h2><p>Choose a synthetic pattern to see how alerts and clustering appear. No traffic leaves this computer.</p><div class="control-safe"><span class="status-pip"></span> Local simulation · No packets generated</div></div>
+        <div class="control-tools"><label for="attackType">Scenario</label><select id="attackType"><option value="RANDOM">Random different scenario</option><option value="SYN_FLOOD">SYN Flood pattern</option><option value="UDP_FLOOD">UDP Flood pattern</option><option value="HTTP_FLOOD">HTTP Flood pattern</option><option value="ICMP_FLOOD">ICMP Flood pattern</option><option value="DNS_AMPLIFICATION">DNS Amplification pattern</option></select><div class="control-buttons"><button class="danger" onclick="manualSimulation()">▶ Start simulation</button><button class="secondary" onclick="normalTraffic()">✓ Recover / normal</button><button class="ghost" onclick="resetDemo()">Reset session</button><button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Alarm sound: ON</button></div>
+          <div class="auto-control"><label class="auto-toggle"><input id="autoModeToggle" type="checkbox" checked onchange="toggleAutoMode(this.checked)"><span>Automatic incident mode</span></label><span class="auto-description">Trigger a random incident after recovery</span><label class="interval-label" for="autoInterval">Repeat every</label><select id="autoInterval" onchange="rescheduleAutomaticIncident()"><option value="20">20 sec</option><option value="35" selected>35 sec</option><option value="60">60 sec</option></select><span id="autoModeStatus" class="auto-status">Next incident scheduled</span></div>
+        </div>
+      </section>
+
+      <div class="footer-note">ShopSecure academic demonstration · Synthetic data · localhost only</div>
+    </div>
+  </main>
+  </div>
+
+  <script src="/static/app.js?v=9"></script>
+</body>
+</html>
