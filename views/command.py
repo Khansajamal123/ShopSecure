@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import math
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -153,7 +154,7 @@ def _live() -> None:
             st.html(
                 "".join(
                     f'<span class="muted">{f.replace("_", " ")} ({z:+.1f} std. dev.)</span>'
-                    f'<div class="bar"><i style="width:{min(100, 8 + abs(z) * 9):.0f}%"></i></div>'
+                    f'<div class="bar"><i style="width:{min(100, 100 * math.log1p(abs(z)) / math.log1p(100)):.0f}%"></i></div>'
                     for f, z in why
                 )
                 or '<div class="empty">Blocked before scoring.</div>'

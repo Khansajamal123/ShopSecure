@@ -41,12 +41,11 @@ header[data-testid="stHeader"]{background:transparent}
 .pagehead h1{font-size:30px;margin:0;padding:0}.pagehead p{margin:0;color:var(--m);font-size:14px}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{color:var(--m);font-weight:500}.tbl td,.tbl th{text-align:left;padding:8px;border-bottom:1px solid #ffffff12;border-left:0;border-right:0;border-top:0}
 .scroll{overflow-x:auto}.muted{color:var(--m);font-size:13px}
-.bar{height:8px;border-radius:9px;background:#ffffff12;margin:6px 0 14px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c),var(--v));animation:ssgrow .4s ease both}
-.feed div{padding:8px 0;border-bottom:1px solid #ffffff12;font-size:13px;animation:ssin .4s both}.feed b{color:var(--c);margin-right:8px;font-size:12px}
+.bar{height:8px;border-radius:9px;background:#ffffff12;margin:6px 0 14px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c),var(--v))}
+.feed div{padding:8px 0;border-bottom:1px solid #ffffff12;font-size:13px}.feed b{color:var(--c);margin-right:8px;font-size:12px}
 .empty{border:1px dashed #ffffff30;border-radius:16px;padding:28px;text-align:center;color:var(--m)}
 .st-key-atkflash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 130px #ff233877;z-index:99;animation:ssbreathe 2.4s ease-in-out infinite;height:100vh}
 @keyframes ssin{from{opacity:0;transform:translateY(14px)}}
-@keyframes ssgrow{from{width:0}}
 @keyframes ssbreathe{50%{opacity:.3}}
 @media(max-width:850px){.kpis{grid-template-columns:1fr 1fr}[data-testid="stMainBlockContainer"]{padding:3rem 1rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
