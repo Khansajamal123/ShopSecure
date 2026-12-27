@@ -1,3 +1,6 @@
+from io import BytesIO
+
+import pandas as pd
 import pytest
 
 import app
@@ -52,3 +55,56 @@ def test_invalid_attack_type_is_rejected(client):
     )
     assert response.status_code == 400
     assert "supported" in response.get_json()["error"]
+
+
+def test_phase2_explorer_evaluation_and_reports(client):
+    explorer = client.get("/api/explorer")
+    assert explorer.status_code == 200
+    assert "points" in explorer.get_json()
+
+    evaluation = client.get("/api/evaluation")
+    assert evaluation.status_code == 200
+    payload = evaluation.get_json()
+    assert set(payload["k_values"]) == {str(key) for key in range(2, 11)}
+    assert "threshold" in payload["anomaly"]
+
+    csv_report = client.get("/api/report/csv")
+    assert csv_report.status_code == 200
+    assert csv_report.mimetype == "text/csv"
+
+    pdf_report = client.get("/api/report/pdf")
+    assert pdf_report.status_code == 200
+    assert pdf_report.mimetype == "application/pdf"
+
+
+def test_upload_analysis_validates_and_returns_csv(client):
+    frame = app.DATA.head(5).drop(columns=["label"])
+    buffer = BytesIO()
+    frame.to_csv(buffer, index=False)
+    buffer.seek(0)
+
+    response = client.post(
+        "/api/analyse",
+        data={"file": (buffer, "upload.csv")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["rows"] == 5
+    assert len(payload["assignments"]) == 5
+    assert "cluster" in payload["csv"]
+
+
+def test_upload_rejects_missing_columns(client):
+    frame = pd.DataFrame({"flow_duration_s": [1.0], "protocol": [6]})
+    buffer = BytesIO()
+    frame.to_csv(buffer, index=False)
+    buffer.seek(0)
+
+    response = client.post(
+        "/api/analyse",
+        data={"file": (buffer, "bad.csv")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 400
+    assert "Missing columns" in response.get_json()["error"]

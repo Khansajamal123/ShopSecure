@@ -24,6 +24,11 @@ def initial_state() -> dict[str, object]:
         "last_clusters": {},
         "source_counts": {},
         "traffic_history": [],
+        "defences": {
+            "rate_limit": False,
+            "source_block": False,
+            "challenge": False,
+        },
         "last_message": "System ready. No simulation running.",
         "last_trigger": "None",
         "scenario_number": 0,

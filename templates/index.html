@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
   <title>ShopSecure | Everyday tech, securely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
@@ -196,6 +199,78 @@
           <div class="card-heading"><div><h2>K-Means cluster distribution</h2><p>Groups from the latest generated batch</p></div><span class="range-pill">6 clusters</span></div>
           <div id="clusterBars" class="cluster-bars"><p class="empty-state">Run a scenario to see generated records grouped by cluster.</p></div>
           <p class="chart-caption">Cluster IDs are machine-generated groups, not attack names or verdicts.</p>
+        </article>
+      </section>
+
+      <section class="phase2-grid" aria-label="Advanced analytics">
+        <article class="card explorer-card" id="cluster-explorer">
+          <div class="card-heading"><div><h2>Cluster Explorer</h2><p>PCA projection of synthetic records</p></div><span class="range-pill">2D PCA</span></div>
+          <svg id="explorerPlot" class="explorer-plot" viewBox="0 0 700 260" role="img" aria-label="PCA cluster scatter plot"></svg>
+          <div id="clusterDetail" class="cluster-detail empty-state">Select a cluster to inspect its size and post-hoc label mix.</div>
+        </article>
+
+        <article class="card evaluation-card" id="model-evaluation">
+          <div class="card-heading"><div><h2>Model Evaluation</h2><p>Unsupervised K-Means; labels are post-hoc only</p></div></div>
+          <div id="evaluationMetrics" class="analytics-metrics"><span>Loading evaluation...</span></div>
+          <svg id="elbowChart" class="mini-chart" viewBox="0 0 400 150" role="img" aria-label="Elbow chart"></svg>
+          <svg id="silhouetteChart" class="mini-chart" viewBox="0 0 400 150" role="img" aria-label="Silhouette chart"></svg>
+          <div id="labelHeatmap" class="heatmap"></div>
+        </article>
+
+        <article class="card anomaly-card">
+          <div class="card-heading"><div><h2>Anomaly Score</h2><p>Distance to the nearest cluster centroid</p></div></div>
+          <div id="anomalySummary" class="anomaly-summary">Loading threshold...</div>
+        </article>
+
+        <article class="card defence-card">
+          <div class="card-heading"><div><h2>Simulated Defence</h2><p>State only; no real traffic is changed</p></div></div>
+          <div class="defence-controls">
+            <button class="ghost" data-defence="rate_limit" onclick="toggleDefence(this)">Enable rate limiting</button>
+            <button class="ghost" data-defence="source_block" onclick="toggleDefence(this)">Enable source blocking</button>
+            <button class="ghost" data-defence="challenge" onclick="toggleDefence(this)">Enable challenge page</button>
+          </div>
+          <p id="defenceStatus" class="analytics-copy">All simulation defences are off.</p>
+        </article>
+
+        <article class="card upload-card" id="analyse-csv">
+          <div class="card-heading"><div><h2>Analyse Your CSV</h2><p>Same 13 features; processed in memory</p></div></div>
+          <form id="csvForm" onsubmit="analyseCsv(event)">
+            <input id="csvFile" type="file" accept=".csv,text/csv" required>
+            <button class="secondary" type="submit">Analyse upload</button>
+          </form>
+          <div id="uploadStatus" class="analytics-copy" aria-live="polite">No file loaded.</div>
+          <button id="downloadAssignments" class="ghost" type="button" hidden onclick="downloadAssignments()">Download assignments</button>
+        </article>
+
+        <article class="card learn-card" id="learn">
+          <div class="card-heading"><div><h2>Learn</h2><p>Attack patterns and defensive context</p></div></div>
+          <div class="learn-grid">
+            <details><summary>SYN flood</summary><p><strong>How:</strong> Repeated SYN requests leave connection setup incomplete. <strong>Tell:</strong> Many SYN flags, short durations, few return packets. <strong>Defences:</strong> SYN cookies and rate limiting.</p></details>
+            <details><summary>UDP flood</summary><p><strong>How:</strong> High-volume UDP flows target service capacity. <strong>Tell:</strong> High packets per second and UDP protocol. <strong>Defences:</strong> Source validation and egress controls.</p></details>
+            <details><summary>HTTP flood</summary><p><strong>How:</strong> Application requests consume request-processing resources. <strong>Tell:</strong> TCP traffic with high request-like activity. <strong>Defences:</strong> WAF rules, caching and rate limiting.</p></details>
+            <details><summary>ICMP flood</summary><p><strong>How:</strong> Large volumes of echo traffic consume bandwidth or CPU. <strong>Tell:</strong> Protocol 1 and short flows. <strong>Defences:</strong> Network filtering and capacity controls.</p></details>
+            <details><summary>DNS amplification</summary><p><strong>How:</strong> Spoofed queries request large responses. <strong>Tell:</strong> UDP/53 traffic with large byte flows. <strong>Defences:</strong> Disable open resolvers and enforce source validation.</p></details>
+          </div>
+        </article>
+
+        <article class="card guided-card">
+          <div class="card-heading"><div><h2>Guided Demo</h2><p>Normal → attack → detection → defence → recovery</p></div></div>
+          <button class="secondary" onclick="runGuidedDemo()">Start guided demo</button>
+          <ol id="guidedSteps" class="guided-steps">
+            <li data-step="normal">Normal baseline</li>
+            <li data-step="attack">Attack begins</li>
+            <li data-step="detection">Detection</li>
+            <li data-step="defence">Defence</li>
+            <li data-step="recovery">Recovery</li>
+          </ol>
+        </article>
+
+        <article class="card report-card">
+          <div class="card-heading"><div><h2>Session Report</h2><p>Timeline, metrics and latest cluster chart</p></div></div>
+          <div class="control-buttons">
+            <a class="secondary report-link" href="/api/report/csv">Download CSV</a>
+            <a class="ghost report-link" href="/api/report/pdf">Download PDF</a>
+          </div>
         </article>
       </section>
 

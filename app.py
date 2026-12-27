@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 from flask.typing import ResponseReturnValue
 
+from core.analytics import (
+    anomaly_summary,
+    cluster_explorer,
+    explain_record,
+    model_evaluation,
+    validate_uploaded_csv,
+)
 from core.clustering import build_model
 from core.config import ATTACK_TYPES, FEATURE_COLUMNS, SOURCE_LABELS
 from core.data import load_dataset
@@ -234,6 +242,223 @@ def summary() -> ResponseReturnValue:
                 for key, value in cluster_sizes.items()
             },
         }
+    )
+
+
+@app.get("/api/explorer")
+def explorer() -> ResponseReturnValue:
+    return jsonify(cluster_explorer(MODEL, DATA))
+
+
+@app.get("/api/evaluation")
+def evaluation() -> ResponseReturnValue:
+    result = model_evaluation(MODEL, DATA)
+    from core.clustering import compare_k_values
+
+    result["k_values"] = compare_k_values(DATA, 2, 10)
+    result["anomaly"] = anomaly_summary(MODEL, DATA)
+    return jsonify(result)
+
+
+@app.post("/api/explain")
+def explain() -> ResponseReturnValue:
+    body = request.get_json(silent=True) or {}
+    record = body.get("record")
+    if not isinstance(record, dict):
+        missing = [
+            column for column in FEATURE_COLUMNS
+            if column not in body
+        ]
+        if missing:
+            return jsonify(
+                {"error": "Provide 13 feature values or a record object."}
+            ), 400
+        record = body
+    return jsonify(explain_record(MODEL, DATA, record))
+
+
+@app.post("/api/analyse")
+def analyse_upload() -> ResponseReturnValue:
+    upload = request.files.get("file")
+    if upload is None:
+        return jsonify({"error": "Choose a CSV file."}), 400
+    if request.content_length and request.content_length > 1_000_000:
+        return jsonify({"error": "CSV file exceeds the 1 MB limit."}), 413
+
+    try:
+        frame = pd.read_csv(upload.stream)
+    except Exception as exc:
+        return jsonify({"error": f"Could not read CSV: {exc}"}), 400
+
+    frame, errors = validate_uploaded_csv(frame)
+    if errors:
+        return jsonify({"error": "; ".join(errors)}), 400
+
+    assignments = MODEL.predict(frame)
+    counts = pd.Series(assignments).value_counts().sort_index().to_dict()
+    csv_frame = frame.copy()
+    csv_frame["cluster"] = assignments
+    csv_text = csv_frame.to_csv(index=False)
+    return jsonify(
+        {
+            "rows": len(csv_frame),
+            "cluster_sizes": {
+                str(int(key)): int(value) for key, value in counts.items()
+            },
+            "assignments": [int(value) for value in assignments],
+            "csv": csv_text,
+            "disclaimer": (
+                "Academic simulation only. Uploaded results do not prove "
+                "real-world detection performance."
+            ),
+        }
+    )
+
+
+@app.post("/api/defence")
+def defence() -> ResponseReturnValue:
+    body = request.get_json(silent=True) or {}
+    defence_name = str(body.get("defence", ""))
+    enabled = bool(body.get("enabled", False))
+    allowed = {"rate_limit", "source_block", "challenge"}
+    if defence_name not in allowed:
+        return jsonify({"error": "Choose a supported simulation defence."}), 400
+
+    current = STORE.snapshot()
+    defences = dict(current["defences"])
+    defences[defence_name] = enabled
+    STORE.update({"defences": defences})
+    STORE.add_event(
+        "DEFENCE",
+        f"{defence_name.replace('_', ' ').title()} "
+        f"{'enabled' if enabled else 'disabled'} in simulation state",
+    )
+    return jsonify(STORE.snapshot())
+
+
+@app.get("/api/report/csv")
+def report_csv() -> ResponseReturnValue:
+    state = STORE.snapshot()
+    output = io.StringIO()
+    output.write("metric,value\n")
+    for key in (
+        "total_records",
+        "normal_records",
+        "attack_records",
+        "customer_errors",
+        "server_load",
+        "scenario_number",
+        "attack_type",
+        "alert_active",
+    ):
+        output.write(f"{key},{state[key]}\n")
+    output.write("event,time,type,attack_type,message\n")
+    for event in state["recent_events"]:
+        values = [
+            str(event.get("time", "")),
+            str(event.get("type", "")),
+            str(event.get("attack_type", "")),
+            str(event.get("message", "")).replace(",", ";"),
+        ]
+        output.write(",".join(values) + "\n")
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition":
+                "attachment; filename=shopsecure-session-report.csv"
+        },
+    )
+
+
+@app.get("/api/report/pdf")
+def report_pdf() -> ResponseReturnValue:
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfgen import canvas
+    except ImportError:
+        return jsonify(
+            {"error": "PDF export requires the reportlab dependency."}
+        ), 503
+
+    state = STORE.snapshot()
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    width, height = A4
+    pdf.setTitle("ShopSecure Simulation Report")
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(48, height - 60, "ShopSecure Simulation Report")
+    pdf.setFont("Helvetica", 9)
+    pdf.drawString(
+        48,
+        height - 78,
+        "Academic simulation - illustrative synthetic data only",
+    )
+
+    y = height - 120
+    pdf.setFont("Helvetica-Bold", 11)
+    pdf.drawString(48, y, "Session metrics")
+    pdf.setFont("Helvetica", 10)
+    y -= 22
+    for key in (
+        "total_records",
+        "normal_records",
+        "attack_records",
+        "customer_errors",
+        "server_load",
+        "scenario_number",
+    ):
+        pdf.drawString(48, y, f"{key.replace('_', ' ').title()}: {state[key]}")
+        y -= 18
+
+    y -= 12
+    pdf.setFont("Helvetica-Bold", 11)
+    pdf.drawString(48, y, "Latest cluster distribution")
+    y -= 20
+    clusters = state["last_clusters"]
+    maximum = max(clusters.values()) if clusters else 1
+    pdf.setFont("Helvetica", 9)
+    for cluster, count in sorted(
+        clusters.items(), key=lambda item: int(item[0])
+    ):
+        pdf.drawString(48, y, f"Cluster {cluster}")
+        pdf.setFillColor(colors.HexColor("#4389ff"))
+        pdf.rect(145, y - 3, 260 * int(count) / maximum, 10, fill=1, stroke=0)
+        pdf.setFillColor(colors.black)
+        pdf.drawString(420, y, str(count))
+        y -= 18
+
+    y -= 20
+    pdf.setFont("Helvetica-Bold", 11)
+    pdf.drawString(48, y, "Timeline")
+    y -= 18
+    pdf.setFont("Helvetica", 8)
+    for event in state["recent_events"][:12]:
+        line = (
+            f"{event['time']}  {event['type']}  "
+            f"{event.get('attack_type', '')}  {event['message']}"
+        )
+        pdf.drawString(48, y, line[:115])
+        y -= 14
+
+    y -= 12
+    pdf.setFont("Helvetica", 8)
+    pdf.setFillColor(colors.HexColor("#555555"))
+    pdf.drawString(
+        48,
+        y,
+        "Limitation: synthetic data does not prove real-world detection performance.",
+    )
+    pdf.save()
+    buffer.seek(0)
+    return Response(
+        buffer.read(),
+        mimetype="application/pdf",
+        headers={
+            "Content-Disposition":
+                "attachment; filename=shopsecure-session-report.pdf"
+        },
     )
 
 

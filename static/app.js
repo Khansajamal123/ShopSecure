@@ -439,6 +439,184 @@ async function pollTelemetry(){
   finally{telemetryInFlight=false;}
 }
 
+let uploadedCsvText="";
+
+async function loadExplorer(){
+  try{
+    const result=await fetch("/api/explorer").then(response=>{
+      if(!response.ok)throw new Error("Could not load cluster explorer");
+      return response.json();
+    });
+    const plot=document.getElementById("explorerPlot");
+    plot.replaceChildren();
+    const grid=document.createElementNS("http://www.w3.org/2000/svg","g");
+    grid.setAttribute("class","plot-grid");
+    for(let index=0;index<5;index++){
+      const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+      line.setAttribute("x1","40");line.setAttribute("x2","680");
+      line.setAttribute("y1",String(30+index*50));line.setAttribute("y2",String(30+index*50));
+      grid.appendChild(line);
+    }
+    plot.appendChild(grid);
+    const xs=result.points.map(point=>point.x),ys=result.points.map(point=>point.y);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const colors=["#4389ff","#32d583","#f6a83b","#ff4d61","#9b78ff","#61d6df"];
+    result.points.forEach(point=>{
+      const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      dot.setAttribute("cx",String(40+(point.x-minX)/(maxX-minX||1)*640));
+      dot.setAttribute("cy",String(230-(point.y-minY)/(maxY-minY||1)*200));
+      dot.setAttribute("r","2.2");
+      dot.setAttribute("fill",colors[point.cluster%colors.length]);
+      dot.setAttribute("opacity",".48");
+      dot.setAttribute("tabindex","0");
+      dot.setAttribute("role","button");
+      dot.setAttribute("aria-label",`Cluster ${point.cluster}`);
+      const show=()=>showCluster(point.cluster,result.clusters);
+      dot.addEventListener("click",show);
+      dot.addEventListener("keydown",event=>{
+        if(event.key==="Enter"||event.key===" "){event.preventDefault();show();}
+      });
+      plot.appendChild(dot);
+    });
+  }catch(error){
+    document.getElementById("clusterDetail").textContent=error.message;
+  }
+}
+
+function showCluster(cluster,details){
+  const detail=details[String(cluster)];
+  if(!detail)return;
+  const mix=Object.entries(detail.label_mix).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("clusterDetail").innerHTML=
+    `<strong>Cluster ${cluster}</strong> · ${detail.size} records · `+
+    mix.map(([label,count])=>`${label}: ${count}`).join(" · ");
+}
+
+function drawMetricChart(svgId,kValues,key,color){
+  const svg=document.getElementById(svgId);
+  svg.replaceChildren();
+  const entries=Object.entries(kValues).map(([k,value])=>[Number(k),Number(value[key])]);
+  const min=Math.min(...entries.map(entry=>entry[1])),max=Math.max(...entries.map(entry=>entry[1]));
+  const points=entries.map(([k,value])=>{
+    const x=35+(k-2)/(8)*(340);
+    const y=125-(value-min)/(max-min||1)*95;
+    return [x,y,k,value];
+  });
+  points.forEach(([x,y,k,value])=>{
+    const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    circle.setAttribute("cx",String(x));circle.setAttribute("cy",String(y));
+    circle.setAttribute("r","4");circle.setAttribute("fill",color);
+    svg.appendChild(circle);
+  });
+  for(let index=1;index<points.length;index++){
+    const previous=points[index-1],current=points[index];
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",String(previous[0]));
+    line.setAttribute("y1",String(previous[1]));
+    line.setAttribute("x2",String(current[0]));
+    line.setAttribute("y2",String(current[1]));
+    line.setAttribute("stroke",color);line.setAttribute("stroke-width","2");
+    svg.appendChild(line);
+  }
+}
+
+async function loadEvaluation(){
+  try{
+    const result=await fetch("/api/evaluation").then(response=>{
+      if(!response.ok)throw new Error("Could not load model evaluation");
+      return response.json();
+    });
+    document.getElementById("evaluationMetrics").innerHTML=
+      `<span><strong>ARI</strong> ${result.ari}</span>`+
+      `<span><strong>NMI</strong> ${result.nmi}</span>`+
+      `<small>${result.explanation}</small>`;
+    drawMetricChart("elbowChart",result.k_values,"inertia","#4389ff");
+    drawMetricChart("silhouetteChart",result.k_values,"silhouette","#32d583");
+    document.getElementById("elbowChart").setAttribute("aria-label","Elbow chart");
+    document.getElementById("silhouetteChart").setAttribute("aria-label","Silhouette chart");
+    document.getElementById("anomalySummary").innerHTML=
+      `<strong>${result.anomaly.threshold}</strong><span>Suggested benign P95 threshold</span>`+
+      `<small>${result.anomaly.limits}</small>`;
+    const heatmap=document.getElementById("labelHeatmap");
+    heatmap.replaceChildren();
+    Object.entries(result.heatmap).forEach(([cluster,mix])=>{
+      const row=document.createElement("div");
+      row.className="heatmap-row";
+      row.innerHTML=`<strong>Cluster ${cluster}</strong>`;
+      Object.entries(mix).forEach(([label,count])=>{
+        const cell=document.createElement("span");
+        cell.textContent=`${label}: ${count}`;
+        row.appendChild(cell);
+      });
+      heatmap.appendChild(row);
+    });
+  }catch(error){
+    document.getElementById("evaluationMetrics").textContent=error.message;
+  }
+}
+
+async function toggleDefence(button){
+  const enabled=!button.classList.contains("enabled");
+  try{
+    const result=await post("/api/defence",{defence:button.dataset.defence,enabled});
+    button.classList.toggle("enabled",enabled);
+    button.textContent=`${enabled?"Disable":"Enable"} ${button.dataset.defence.replaceAll("_"," ")}`;
+    const active=Object.entries(result.defences).filter(([,value])=>value).map(([name])=>name.replaceAll("_"," "));
+    document.getElementById("defenceStatus").textContent=
+      active.length?`Active simulation defences: ${active.join(", ")}. No real systems are changed.`
+        :"All simulation defences are off.";
+  }catch(error){showClientError(error.message);}
+}
+
+async function analyseCsv(event){
+  event.preventDefault();
+  const file=document.getElementById("csvFile").files[0];
+  if(!file)return;
+  if(file.size>1000000){
+    document.getElementById("uploadStatus").textContent="Error: file exceeds the 1 MB limit.";
+    return;
+  }
+  const status=document.getElementById("uploadStatus");
+  status.textContent="Analysing in memory...";
+  const form=new FormData();
+  form.append("file",file);
+  try{
+    const response=await fetch("/api/analyse",{method:"POST",body:form});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Upload failed");
+    uploadedCsvText=result.csv;
+    status.textContent=`${result.rows} rows analysed. ${Object.entries(result.cluster_sizes).map(([cluster,count])=>`Cluster ${cluster}: ${count}`).join(" · ")}`;
+    document.getElementById("downloadAssignments").hidden=false;
+  }catch(error){
+    status.textContent=`Error: ${error.message}`;
+  }
+}
+
+function downloadAssignments(){
+  if(!uploadedCsvText)return;
+  const blob=new Blob([uploadedCsvText],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="shopsecure-cluster-assignments.csv";
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function runGuidedDemo(){
+  const steps=document.querySelectorAll("#guidedSteps li");
+  steps.forEach(step=>step.classList.remove("active","complete"));
+  const delay=900;
+  for(let index=0;index<steps.length;index++){
+    const step=steps[index];
+    step.classList.add("active");
+    if(step.dataset.step==="attack")await runScenario("Guided demo","SYN_FLOOD");
+    if(step.dataset.step==="defence")await post("/api/defence",{defence:"rate_limit",enabled:true});
+    if(step.dataset.step==="recovery")await normalTraffic();
+    await new Promise(resolve=>setTimeout(resolve,delay));
+    step.classList.remove("active");step.classList.add("complete");
+  }
+}
+
 function exportReport(){
   const snapshot={
     generated_at:new Date().toISOString(),
@@ -499,5 +677,7 @@ fetch("/api/status").then(response=>response.json()).then(data=>{
 }).catch(()=>{
   document.getElementById("message").textContent="Start the Flask server to use the dashboard.";
 });
+loadExplorer();
+loadEvaluation();
 setInterval(drawTrafficChart,850);
 setInterval(pollTelemetry,2000);
