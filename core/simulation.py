@@ -85,10 +85,7 @@ class SimulationStore:
                 self._scenario_bag = list(ATTACK_TYPES)
                 self._random.shuffle(self._scenario_bag)
                 previous = self._state.get("attack_type")
-                if (
-                    len(self._scenario_bag) > 1
-                    and self._scenario_bag[-1] == previous
-                ):
+                if len(self._scenario_bag) > 1 and self._scenario_bag[-1] == previous:
                     self._scenario_bag[0], self._scenario_bag[-1] = (
                         self._scenario_bag[-1],
                         self._scenario_bag[0],

@@ -12,11 +12,15 @@ def test_generated_records_use_supported_profiles_and_schema():
         assert len(records) == 25
         assert {record["label"] for record in records} == {label}
         assert all(set(FEATURE_COLUMNS).issubset(record) for record in records)
-        assert all(record["source"] in {
-            "192.0.2.21",
-            "198.51.100.42",
-            "203.0.113.17",
-        } for record in records)
+        assert all(
+            record["source"]
+            in {
+                "192.0.2.21",
+                "198.51.100.42",
+                "203.0.113.17",
+            }
+            for record in records
+        )
 
 
 def test_generator_is_reproducible():

@@ -1,0 +1,52 @@
+:host,#shop{display:block}
+#shop{--c:#ff7a1a;--v:#ff2d55;--m:#b39da2;color:#eef4ff;font-family:Inter,sans-serif;position:relative}
+#shop.atk{--c:#ff2338;--v:#ff6b4a}
+*{box-sizing:border-box;margin:0;padding:0}
+h1,h2,h3,.logo{font-family:"Space Grotesk",sans-serif}
+button{font:600 14px Inter,sans-serif;color:#fff;background:#ffffff10;border:1px solid #ffffff26;border-radius:12px;padding:11px 18px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+button:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 10px 28px color-mix(in srgb,var(--c) 40%,transparent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.solid{background:linear-gradient(110deg,var(--c),var(--v));border-color:transparent}
+.outline{border-color:var(--v);box-shadow:0 0 16px #ff2d5555;background:#ff2d5512}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 4px;position:relative;z-index:3}
+.logo{font-size:21px;font-weight:700;display:flex;gap:8px;align-items:center}.logo i{width:26px;height:30px;background:linear-gradient(160deg,var(--c),var(--v));clip-path:polygon(50% 0,100% 18%,92% 72%,50% 100%,8% 72%,0 18%)}
+.links{display:flex;gap:4px;flex-wrap:wrap}.links button{background:none;border-color:transparent;font-weight:500;padding:8px 14px}
+.links .badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--v);font-size:12px;margin-left:6px}
+.hero{position:relative;overflow:hidden;border-radius:28px;min-height:520px;padding:48px;display:flex;align-items:center;background:radial-gradient(600px 500px at 70% 55%,#6b0b18,transparent),linear-gradient(120deg,#12030a,#1d0509);border:1px solid #ffffff14}
+.word{position:absolute;right:0;left:0;top:8px;text-align:center;font:700 clamp(96px,20vw,270px)/1 "Space Grotesk";letter-spacing:-8px;color:#ff1f3d2e;text-shadow:0 0 70px #ff1f3d55;pointer-events:none}
+.copy{position:relative;z-index:2;max-width:460px}
+.copy h1{font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-2px;font-weight:600}
+.copy h2{color:var(--v);font-size:22px;margin:14px 0 8px;font-weight:500}.copy p{color:var(--m);line-height:1.6;margin-bottom:22px}
+.copy>*{animation:up .4s ease both}.copy>:nth-child(2){animation-delay:.08s}.copy>:nth-child(3){animation-delay:.16s}.copy>:nth-child(4){animation-delay:.24s}
+.stage{position:absolute;right:6%;top:50%;transform:translateY(-44%);width:min(40%,420px);aspect-ratio:1}
+.stage svg{width:100%;height:100%;animation:fl 5s ease-in-out infinite}
+.orbit{position:absolute;inset:0;border:1px solid #ff2d5555;border-radius:50%;animation:spin 14s linear infinite}
+.orbit:after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c)}
+.orbit.two{inset:9%;animation-duration:9s;animation-direction:reverse}
+.tag{position:absolute;z-index:2;background:#ffffff12;border:1px solid #ffffff2c;backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;font-size:13px;animation:fl 4s ease-in-out infinite}
+.tag small{display:block;color:var(--m);font-size:12px}
+.strip{display:flex;justify-content:space-around;flex-wrap:wrap;gap:14px;padding:22px;color:#d9c7cb;font:600 16px "Space Grotesk";border-bottom:1px solid #ffffff14}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:42px 0 18px}
+.head small{color:var(--v);font-weight:700;letter-spacing:2px;font-size:12px}.head h2{font-size:clamp(28px,4vw,42px);line-height:1.1}
+.tools{display:flex;gap:8px;flex-wrap:wrap}input{font:14px Inter;background:#ffffff0d;border:1px solid #ffffff26;border-radius:12px;color:#fff;padding:11px 14px;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(160deg,#ffffff10,#ffffff04);border:1px solid #ffffff1a;border-radius:22px;padding:20px;opacity:0;transform:translateY(24px);transition:opacity .4s,transform .25s,box-shadow .25s,border-color .25s}
+.card.show{opacity:1;transform:none}.card.show:hover{border-color:var(--c);box-shadow:0 0 34px color-mix(in srgb,var(--c) 30%,transparent);transform:translateY(-6px)}
+.art{height:190px;display:grid;place-items:center}.art svg{width:170px;height:170px}
+.card h3{font-size:18px}.card p{color:var(--m);font-size:13px;margin:4px 0 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font:700 22px "Space Grotesk";color:var(--c)}
+.line{stroke:var(--c);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px var(--c))}
+.promo{margin-top:36px;border-radius:24px;padding:30px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#ff7a1a26,#ff2d5526);border:1px solid #ff2d5555}
+.banner{border:1px solid #ff2338;background:#ff233820;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+footer{color:var(--m);font-size:12px;margin-top:30px;text-align:center}
+.scrim{position:fixed;inset:0;background:#000a;z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(390px,100%);z-index:1001;background:#16070b;border-left:1px solid var(--v);padding:24px;overflow:auto;transform:translateX(105%);transition:transform .3s;visibility:hidden}
+.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none;visibility:visible}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff14;font-size:14px}.item button{padding:4px 11px}
+.fly{position:fixed;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 20px var(--c);z-index:1002;pointer-events:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:#220a10;border:1px solid var(--c);border-radius:14px;padding:12px 20px;z-index:1003;transition:transform .3s,opacity .3s;font-size:14px;opacity:0}
+.toast.on{transform:translateX(-50%);opacity:1}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}@keyframes fl{50%{translate:0 -12px}}@keyframes spin{to{rotate:360deg}}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.stage{opacity:.3;right:-4%;width:70%}.tag{display:none}.hero{padding:28px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

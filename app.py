@@ -55,9 +55,7 @@ def count_sources(records: list[dict[str, object]]) -> dict[str, int]:
 
 
 def batch_metrics(records: list[dict[str, object]]) -> tuple[int, int]:
-    pps = int(
-        sum(float(record["flow_packets_s"]) for record in records) / len(records)
-    )
+    pps = int(sum(float(record["flow_packets_s"]) for record in records) / len(records))
     load = min(99, max(76, int(pps / 15)))
     return pps, load
 
@@ -83,9 +81,7 @@ def simulate() -> ResponseReturnValue:
     elif requested in ATTACK_TYPES:
         attack = str(requested)
     else:
-        return jsonify(
-            {"error": "Choose a supported simulated attack type."}
-        ), 400
+        return jsonify({"error": "Choose a supported simulated attack type."}), 400
 
     records = GENERATOR.make_records(attack, 100)
     clusters = cluster_records(records)
@@ -144,9 +140,7 @@ def telemetry() -> ResponseReturnValue:
     errors = STORE.random_int(1, 5)
 
     history = list(current["traffic_history"])
-    history.append(
-        {"time": pd.Timestamp.now().strftime("%H:%M:%S"), "rps": pps}
-    )
+    history.append({"time": pd.Timestamp.now().strftime("%H:%M:%S"), "rps": pps})
     history = history[-30:]
 
     values: dict[str, Any] = {
@@ -185,9 +179,7 @@ def normal() -> ResponseReturnValue:
     source_counts = count_sources(records)
     current = STORE.snapshot()
     history = list(current["traffic_history"])
-    history.append(
-        {"time": pd.Timestamp.now().strftime("%H:%M:%S"), "rps": 35}
-    )
+    history.append({"time": pd.Timestamp.now().strftime("%H:%M:%S"), "rps": 35})
     history = history[-30:]
     STORE.update(
         {
@@ -224,22 +216,15 @@ def reset() -> ResponseReturnValue:
 @app.get("/api/summary")
 def summary() -> ResponseReturnValue:
     labels = DATA["label"].value_counts().to_dict()
-    cluster_labels = DATA.assign(
-        cluster=MODEL.kmeans.fit_predict(
-            MODEL.preprocessor.transform(DATA[list(FEATURE_COLUMNS)])
-        )
-    )
-    cluster_sizes = (
-        cluster_labels.groupby("cluster", sort=True).size().to_dict()
-    )
+    cluster_labels = DATA.assign(cluster=MODEL.predict(DATA))
+    cluster_sizes = cluster_labels.groupby("cluster", sort=True).size().to_dict()
     return jsonify(
         {
             "rows": len(DATA),
             "features": len(FEATURE_COLUMNS),
             "labels": labels,
             "cluster_sizes": {
-                str(int(key)): int(value)
-                for key, value in cluster_sizes.items()
+                str(int(key)): int(value) for key, value in cluster_sizes.items()
             },
         }
     )
@@ -265,10 +250,7 @@ def explain() -> ResponseReturnValue:
     body = request.get_json(silent=True) or {}
     record = body.get("record")
     if not isinstance(record, dict):
-        missing = [
-            column for column in FEATURE_COLUMNS
-            if column not in body
-        ]
+        missing = [column for column in FEATURE_COLUMNS if column not in body]
         if missing:
             return jsonify(
                 {"error": "Provide 13 feature values or a record object."}
@@ -365,8 +347,7 @@ def report_csv() -> ResponseReturnValue:
         output.getvalue(),
         mimetype="text/csv",
         headers={
-            "Content-Disposition":
-                "attachment; filename=shopsecure-session-report.csv"
+            "Content-Disposition": "attachment; filename=shopsecure-session-report.csv"
         },
     )
 
@@ -378,9 +359,7 @@ def report_pdf() -> ResponseReturnValue:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
     except ImportError:
-        return jsonify(
-            {"error": "PDF export requires the reportlab dependency."}
-        ), 503
+        return jsonify({"error": "PDF export requires the reportlab dependency."}), 503
 
     state = STORE.snapshot()
     buffer = io.BytesIO()
@@ -419,9 +398,7 @@ def report_pdf() -> ResponseReturnValue:
     clusters = state["last_clusters"]
     maximum = max(clusters.values()) if clusters else 1
     pdf.setFont("Helvetica", 9)
-    for cluster, count in sorted(
-        clusters.items(), key=lambda item: int(item[0])
-    ):
+    for cluster, count in sorted(clusters.items(), key=lambda item: int(item[0])):
         pdf.drawString(48, y, f"Cluster {cluster}")
         pdf.setFillColor(colors.HexColor("#4389ff"))
         pdf.rect(145, y - 3, 260 * int(count) / maximum, 10, fill=1, stroke=0)
@@ -456,8 +433,7 @@ def report_pdf() -> ResponseReturnValue:
         buffer.read(),
         mimetype="application/pdf",
         headers={
-            "Content-Disposition":
-                "attachment; filename=shopsecure-session-report.pdf"
+            "Content-Disposition": "attachment; filename=shopsecure-session-report.pdf"
         },
     )
 

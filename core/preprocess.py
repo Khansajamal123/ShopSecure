@@ -59,4 +59,3 @@ class _NumericPipeline(StandardScaler):
             transformed[:, self.log_indices].clip(min=0)
         )
         return super().transform(transformed)
-

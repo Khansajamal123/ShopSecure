@@ -460,7 +460,7 @@ async function loadExplorer(){
     plot.appendChild(grid);
     const xs=result.points.map(point=>point.x),ys=result.points.map(point=>point.y);
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-    const colors=["#4389ff","#32d583","#f6a83b","#ff4d61","#9b78ff","#61d6df"];
+    const colors=["#ff7a1a","#ffd166","#ffb020","#ff4d61","#b56cff","#4cc9f0"];
     result.points.forEach(point=>{
       const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
       dot.setAttribute("cx",String(40+(point.x-minX)/(maxX-minX||1)*640));
@@ -530,8 +530,8 @@ async function loadEvaluation(){
       `<span><strong>ARI</strong> ${result.ari}</span>`+
       `<span><strong>NMI</strong> ${result.nmi}</span>`+
       `<small>${result.explanation}</small>`;
-    drawMetricChart("elbowChart",result.k_values,"inertia","#4389ff");
-    drawMetricChart("silhouetteChart",result.k_values,"silhouette","#32d583");
+    drawMetricChart("elbowChart",result.k_values,"inertia","#ff7a1a");
+    drawMetricChart("silhouetteChart",result.k_values,"silhouette","#ffd166");
     document.getElementById("elbowChart").setAttribute("aria-label","Elbow chart");
     document.getElementById("silhouetteChart").setAttribute("aria-label","Silhouette chart");
     document.getElementById("anomalySummary").innerHTML=

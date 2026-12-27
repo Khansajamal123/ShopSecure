@@ -4,6 +4,8 @@ line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# Long user-facing sentences are kept on one line; code is wrapped by the formatter.
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

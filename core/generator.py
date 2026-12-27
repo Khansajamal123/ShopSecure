@@ -1,97 +1,68 @@
-"""Reproducible empirical synthetic record generator."""
+"""Reproducible synthetic record generator that resamples the teaching CSV.
+
+Records are drawn (with replacement) from the rows of each label, so every
+generated feature follows the dataset's own per-label distribution.
+"""
 
 from __future__ import annotations
 
-import random
-from dataclasses import dataclass
-
+import numpy as np
 import pandas as pd
 
 from core.config import ATTACK_TYPES, FEATURE_COLUMNS, RANDOM_SEED, SOURCE_LABELS
 from core.data import load_dataset
 
 
-@dataclass(frozen=True)
-class Profile:
-    label: str
-    frame: pd.DataFrame
-
-
 class TrafficGenerator:
-    """Generate batches using empirical per-label feature distributions."""
+    """Generate synthetic flow records per label. No network traffic is sent."""
 
     def __init__(
         self, seed: int = RANDOM_SEED, dataset: pd.DataFrame | None = None
     ) -> None:
         self.dataset = dataset if dataset is not None else load_dataset()
-        self.base_seed = seed
-        self.random = random.Random(seed)
+        self.rng = np.random.default_rng(seed)
         self.profiles = {
-            label: Profile(label=label, frame=group)
+            str(label): group[list(FEATURE_COLUMNS)].reset_index(drop=True)
             for label, group in self.dataset.groupby("label", sort=True)
         }
 
-    def make_records(self, label: str, count: int = 80) -> list[dict[str, object]]:
+    def make_frame(self, label: str, count: int = 80) -> pd.DataFrame:
+        """Return `count` records for one label as a DataFrame."""
         if label not in self.profiles:
             raise ValueError(f"Unsupported simulated profile: {label}")
         if count < 0:
             raise ValueError("count cannot be negative")
-
         profile = self.profiles[label]
-        records: list[dict[str, object]] = []
-        for index in range(count):
-            sampled = profile.frame[list(FEATURE_COLUMNS)].sample(
-                n=1, random_state=self.random.randrange(2**32)
-            ).iloc[0]
-            record: dict[str, object] = {
-                column: self._clean_value(column, sampled[column])
-                for column in FEATURE_COLUMNS
-            }
-            record["label"] = label
-            record["source"] = SOURCE_LABELS[
-                self.random.randrange(len(SOURCE_LABELS))
-            ]["address"]
-            record["source_name"] = SOURCE_LABELS[
-                SOURCE_LABELS.index(
-                    next(
-                        item
-                        for item in SOURCE_LABELS
-                        if item["address"] == record["source"]
-                    )
-                )
-            ]["name"]
-            record["record_index"] = index
-            records.append(record)
-        return records
+        rows = self.rng.integers(0, len(profile), size=count)
+        frame = profile.iloc[rows].reset_index(drop=True)
+        frame["label"] = label
+        return frame
 
-    @staticmethod
-    def _clean_value(column: str, value: object) -> int | float:
-        if column in {"protocol", "destination_port"}:
-            return int(value)
-        if column in {
-            "total_fwd_packets",
-            "total_bwd_packets",
-            "total_bytes",
-            "syn_flag_count",
-            "ack_flag_count",
-        }:
-            return int(value)
-        return round(float(value), 6)
+    def make_records(self, label: str, count: int = 80) -> list[dict[str, object]]:
+        """Return records as dictionaries with a fictional demo source."""
+        records = self.make_frame(label, count).to_dict("records")
+        for index, record in enumerate(records):
+            source = SOURCE_LABELS[int(self.rng.integers(len(SOURCE_LABELS)))]
+            record["source"] = source["address"]
+            record["source_name"] = source["name"]
+            record["record_index"] = index
+        return records
 
     def attack_types(self) -> tuple[str, ...]:
         return ATTACK_TYPES
 
 
-ATTACK_PROFILES = {
-    label: {"label": label} for label in ("BENIGN", *ATTACK_TYPES)
-}
+ATTACK_PROFILES = {label: {"label": label} for label in ("BENIGN", *ATTACK_TYPES)}
 
-DEFAULT_GENERATOR = TrafficGenerator()
+_default: TrafficGenerator | None = None
 
 
 def make_records(
     label: str, count: int = 80, generator: TrafficGenerator | None = None
 ) -> list[dict[str, object]]:
     """Compatibility function for existing callers."""
-
-    return (generator or DEFAULT_GENERATOR).make_records(label, count)
+    global _default
+    if generator is None:
+        _default = _default or TrafficGenerator()
+        generator = _default
+    return generator.make_records(label, count)

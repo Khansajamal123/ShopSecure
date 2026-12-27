@@ -57,9 +57,7 @@ def cluster_explorer(
     return {"points": points, "clusters": clusters}
 
 
-def model_evaluation(
-    model: object, data: pd.DataFrame
-) -> dict[str, object]:
+def model_evaluation(model: object, data: pd.DataFrame) -> dict[str, object]:
     """Report unsupervised clustering quality and post-hoc label agreement."""
 
     matrix = model.preprocessor.transform(data[list(FEATURE_COLUMNS)])
@@ -84,9 +82,7 @@ def model_evaluation(
     }
 
 
-def anomaly_summary(
-    model: object, data: pd.DataFrame
-) -> dict[str, object]:
+def anomaly_summary(model: object, data: pd.DataFrame) -> dict[str, object]:
     """Derive an anomaly threshold from benign-record distances."""
 
     matrix = model.preprocessor.transform(data[list(FEATURE_COLUMNS)])
@@ -162,9 +158,7 @@ def validate_uploaded_csv(
     if missing:
         errors.append(f"Missing columns: {', '.join(missing)}")
     if extra:
-        errors.append(
-            f"Unexpected columns: {', '.join(extra)}; label is not required"
-        )
+        errors.append(f"Unexpected columns: {', '.join(extra)}; label is not required")
     if len(frame) > max_rows:
         errors.append(f"Upload exceeds the {max_rows}-row limit")
     if frame.empty:

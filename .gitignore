@@ -1,7 +1,9 @@
-.venv/
 __pycache__/
-*.py[cod]
+*.pyc
+.venv/
+venv/
 .pytest_cache/
 .ruff_cache/
-.streamlit/
-*.log
+models/*.joblib
+.streamlit/secrets.toml
+.vscode/

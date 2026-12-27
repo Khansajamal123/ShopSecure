@@ -1,0 +1,121 @@
+{
+  "version": "2.0.0",
+  "scikit_learn": "1.7.2",
+  "k": 6,
+  "train_rows": 4410,
+  "test_rows": 1890,
+  "test_ari": 0.997,
+  "test_nmi": 0.9962,
+  "cluster_names": {
+    "0": "ICMP_FLOOD",
+    "1": "BENIGN",
+    "2": "HTTP_FLOOD",
+    "3": "DNS_AMPLIFICATION",
+    "4": "SYN_FLOOD",
+    "5": "UDP_FLOOD"
+  },
+  "preprocessing": [
+    {
+      "pipeline": "Before: raw features, standard scaling",
+      "silhouette": 0.4913,
+      "ARI": 0.8532,
+      "NMI": 0.8899
+    },
+    {
+      "pipeline": "After: log transform + one-hot + scaling",
+      "silhouette": 0.5735,
+      "ARI": 0.9982,
+      "NMI": 0.9973
+    }
+  ],
+  "models": [
+    {
+      "model": "K-Means (main)",
+      "precision": 0.9985,
+      "recall": 1.0,
+      "F1": 0.9993,
+      "false positive rate": 0.0037,
+      "seconds": 0.0429,
+      "how it flags": "cluster is mostly attack in training"
+    },
+    {
+      "model": "Gaussian Mixture",
+      "precision": 0.9782,
+      "recall": 0.9956,
+      "F1": 0.9868,
+      "false positive rate": 0.0556,
+      "seconds": 0.0458,
+      "how it flags": "component is mostly attack in training"
+    },
+    {
+      "model": "DBSCAN",
+      "precision": 0.9982,
+      "recall": 0.8,
+      "F1": 0.8882,
+      "false positive rate": 0.0037,
+      "seconds": 0.1146,
+      "how it flags": "noise point or attack-dominated cluster"
+    },
+    {
+      "model": "Isolation Forest",
+      "precision": 0.9684,
+      "recall": 0.9985,
+      "F1": 0.9832,
+      "false positive rate": 0.0815,
+      "seconds": 0.1444,
+      "how it flags": "outlier vs benign-only training"
+    }
+  ],
+  "robustness": [
+    {
+      "scenario": "Baseline (held-out data)",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.013
+    },
+    {
+      "scenario": "Measurement noise",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.0741
+    },
+    {
+      "scenario": "Overlapping profiles (60% benign)",
+      "attack records caught": 0.9496,
+      "benign records flagged": 0.013
+    },
+    {
+      "scenario": "Low-and-slow attack",
+      "attack records caught": 0.9867,
+      "benign records flagged": 0.013
+    },
+    {
+      "scenario": "Mixed traffic (10% attack)",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.013
+    },
+    {
+      "scenario": "SYN FLOOD never seen in training",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.0148
+    },
+    {
+      "scenario": "UDP FLOOD never seen in training",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.0148
+    },
+    {
+      "scenario": "HTTP FLOOD never seen in training",
+      "attack records caught": 0.9926,
+      "benign records flagged": 0.0111
+    },
+    {
+      "scenario": "ICMP FLOOD never seen in training",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.013
+    },
+    {
+      "scenario": "DNS AMPLIFICATION never seen in training",
+      "attack records caught": 1.0,
+      "benign records flagged": 0.0185
+    }
+  ]
+}

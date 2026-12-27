@@ -1,3 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env sh
+cd "$(dirname "$0")"
 python3 -m pip install -r requirements.txt
-python3 app.py
+python3 -m streamlit run streamlit_app.py

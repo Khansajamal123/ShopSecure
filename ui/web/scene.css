@@ -1,0 +1,12 @@
+.wrap{position:relative;border:1px solid #ffffff1a;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#ffffff0f,#ffffff03);font-family:"Space Grotesk",sans-serif;color:#eef4ff}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.banner,.globe{height:460px}
+.word{position:absolute;width:100%;top:44%;transform:translateY(-50%);text-align:center;font-size:clamp(80px,17vw,250px);font-weight:700;letter-spacing:-6px;color:#ff1f3d30;text-shadow:0 0 60px #ff1f3d55}
+.lead{position:absolute;left:32px;bottom:26px;pointer-events:none}
+.lead h1{font:400 clamp(44px,6vw,86px)/1 "Permanent Marker",Impact,sans-serif;margin:0 0 8px;transform:skew(-6deg) rotate(-2deg);text-shadow:4px 0 #ff233866}
+.lead h1 span{display:block;color:#ff2338;text-shadow:0 0 18px #ff233899}
+.lead p{margin:0;border-left:4px solid #ff2338;padding-left:12px;text-transform:uppercase;letter-spacing:1px;font-size:13px;max-width:420px}
+.chip{position:absolute;padding:12px 18px;border:1px solid var(--c);border-radius:14px;background:#ffffff0d;backdrop-filter:blur(8px);box-shadow:0 0 24px var(--c);animation:fl 4s ease-in-out infinite;font-size:14px}
+@keyframes fl{50%{transform:translateY(-12px)}}
+@media(max-width:700px){.chip{display:none}.lead{left:16px}.banner{height:380px}.globe{height:360px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
