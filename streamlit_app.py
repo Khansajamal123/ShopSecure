@@ -31,6 +31,12 @@ st.session_state.pages = pages
 current = st.navigation(list(pages.values()), position="hidden")
 key = next(k for k, page in pages.items() if page.title == current.title)
 
+# Streamlit drops widget values on pages that do not draw the widget; keep these.
+st.session_state.setdefault("auto_incident", False)
+st.session_state.setdefault("source_mode", "Many (DDoS)")
+for widget_key in ("auto_incident", "source_mode"):
+    st.session_state[widget_key] = st.session_state[widget_key]
+
 session = state.soc()
 is_shop = key == "shop"
 theme.apply(

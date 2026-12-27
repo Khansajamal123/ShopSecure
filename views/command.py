@@ -40,11 +40,11 @@ def _controls() -> None:
                 width="stretch",
             )
         a, b, c, d = st.columns([1.3, 1, 1, 1], vertical_alignment="center")
+        st.session_state.setdefault("source_mode", "Many (DDoS)")
         a.segmented_control(
             "Source",
             ["Many (DDoS)", "One (DoS)"],
             key="source_mode",
-            default="Many (DDoS)",
             label_visibility="collapsed",
         )
         session.single_source = st.session_state.source_mode == "One (DoS)"
